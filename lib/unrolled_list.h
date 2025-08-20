@@ -135,6 +135,72 @@ public:
     using iterator = unrolled_list_iterator<T, T*, T&>;
     using const_iterator = unrolled_list_iterator<T, const T*, const T&>;
 
+    iterator begin() {
+        return iterator(end_->next);
+    }
+
+    const_iterator begin() const {
+        return const_iterator(end_->next);
+    }
+
+    iterator end() {
+        return iterator(end_);
+    }
+
+    const_iterator end() const {
+        return const_iterator(end_);
+    }
+
+    const_iterator cbegin() const {
+        return begin();
+    }
+
+    const_iterator cend() const {
+        return end();
+    }
+
+    bool operator==(const unrolled_list& other) const {
+        return std::equal(begin(), end(), other.begin(), other.end());
+    }
+
+    bool operator!=(const unrolled_list& other) const {
+        return !(*this == other);
+    }
+    
+    void swap(unrolled_list& rhs) {
+        if (this == &rhs)
+            return;
+
+        if (value_alloc_traits::propagate_on_container_swap::value) {
+            std::swap(value_allocator_, rhs.value_allocator_);
+            std::swap(node_allocator_, rhs.node_allocator_);
+        } else {
+            // UB, если разные аллокаторы. Можно кинуть исключение, но это не соответствует стандарту
+        }
+
+        std::swap(end_, rhs.end_);
+        std::swap(size_, rhs.size_);
+    }
+
+    friend void swap(unrolled_list& lhs, unrolled_list& rhs) {
+        lhs.swap(rhs);
+    }
+
+    size_type size() const {
+        return size_;
+    }
+
+    size_type max_size() const {
+        size_type max_node_size = node_alloc_traits::max_size(node_allocator_);
+        size_type max_value_size = value_alloc_traits::max_size(value_allocator_);
+
+        return std::min(max_node_size * NodeMaxSize, max_value_size);
+    }
+
+    bool empty() const {
+        return (size_ == 0);
+    }
+
     // TODO more values
     iterator insert(const_iterator pos, value_type value) {
         if (pos.element_num == 0) {
@@ -161,30 +227,6 @@ public:
 
             }
         }
-    }
-    
-// finish
-    void swap(unrolled_list& rhs) {
-        if (this == &rhs)
-            return;
-
-        if (value_alloc_traits::propagate_on_container_swap::value) {
-            std::swap(value_allocator_, rhs.value_allocator_);
-            std::swap(node_allocator_, rhs.node_allocator_);
-        } else {
-            // UB, если разные аллокаторы. Можно кинуть исключение, но это не соответствует стандарту
-        }
-
-        std::swap(end_, rhs.end_);
-        std::swap(size_, rhs.size_);
-    }
-
-    friend void swap(unrolled_list& lhs, unrolled_list& rhs) {
-        lhs.swap(rhs);
-    }
-
-    bool empty() {
-        return (size_ == 0);
     }
 
 private:
