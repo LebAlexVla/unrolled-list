@@ -1,61 +1,80 @@
-# Лабораторная работа 7
+# Unrolled List
 
-Unrolled Linked List. STL - совместивый контейнер
+STL-совместимый контейнер `unrolled_list` на C++23.
 
-## Задача
+Проект реализует структуру данных Unrolled Linked List: связный список, где каждый узел хранит массив элементов. Это уменьшает количество аллокаций и улучшает локальность данных по сравнению с обычным linked list.
 
-Реализовать STL-совместимый контейнер для [UnrolledLinkedList](https://en.wikipedia.org/wiki/Unrolled_linked_list).
+## Возможности
 
-## Требования
+- шаблонный контейнер `unrolled_list<T, NodeMaxSize, Allocator>`;
+- поддержка пользовательского аллокатора;
+- двунаправленные итераторы;
+- прямой и обратный обход;
+- операции:
+  - `push_back`;
+  - `push_front`;
+  - `pop_back`;
+  - `pop_front`;
+  - `insert`;
+  - `erase`;
+  - `clear`;
+- работа с типами без конструктора по умолчанию;
+- проверка exception safety;
+- тесты на Google Test.
 
-Контейнер должен предоставлять из себя шаблон, праметрезируемый типом хранимых объетов, максимальным количеством элементов в ноде и аллокатором, а так же частично(см ниже) удовлетворять следующим требованиям к stl - совместимым контейнерам:
+## Структура
 
-  - [контейнера](https://en.cppreference.com/w/cpp/named_req/Container)
-  - [последовательный контейнера](https://en.cppreference.com/w/cpp/named_req/SequenceContainer)
-     - ~~emplace~~
-     - ~~assign_range~~
-     - ~~emplace_front~~
-     - ~~emplace_back~~
-     - ~~prepend_range~~
-     - ~~operator[]~~
-  - [контейнера с обратным итератором](https://en.cppreference.com/w/cpp/named_req/ReversibleContainer)
-  - [контейнера поддерживающие аллокатор](https://en.cppreference.com/w/cpp/named_req/AllocatorAwareContainer)
-  - [oбладать двунаправленным итератом](https://en.cppreference.com/w/cpp/named_req/BidirectionalIterator)
+```text
+.
+├── bin/
+│   └── main.cpp
+├── lib/
+│   └── unrolled_list.h
+├── tests/
+│   ├── allocator_ut.cpp
+│   ├── exception_safety_ut.cpp
+│   ├── named_requirements_ut.cpp
+│   ├── no_default_constructible_ut.cpp
+│   └── simple_ut.cpp
+├── CMakeLists.txt
+└── README.md
+```
 
+## Сборка
 
-Помимое этого обладать следующими методами 
+```bash
+cmake -S . -B build
+cmake --build build
+```
 
-| Метод     |  Алгоримическая сложность        | Гарантии исключений |
-| --------  | -------                          | -------             |
-| insert    |  O(1) для 1 элемента, O(M) для M |  strong             |
-| erase     |  O(1) для 1 элемента, O(M) для M |  noexcept           |
-| clear     |  O(N)                            |  noexcept           |
-| push_back |  O(1)                            |  strong             |
-| pop_back  |  O(1)                            |  noexcept           |
-| push_front|  O(1)                            |  strong             |
-| pop_front |  O(1)                            |  noexcept           |
+## Запуск примера
 
+Linux / macOS / WSL:
+
+```bash
+./build/bin/unrolled_list
+```
+
+Windows PowerShell:
+
+```powershell
+.\build\bin\Debug\unrolled_list.exe
+```
 
 ## Тесты
 
-Все вышеуказанные требования должны быть покрыты тестами, с помощью фреймворка [Google Test](http://google.github.io/googletest).
+```bash
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
 
-Часть тестов предоставляется заранее. 
+## Требования
 
-## Ограничения
+- C++23;
+- CMake 3.12+;
+- компилятор с поддержкой C++23.
 
-- Запрещено использовать стандартные контейнеры
+## Контекст
 
-## ТеорМин
-
-* аллокаторы
-* адаптеры
-* исключения
-
-## Deadline
-
-1. 18.03.25 23:59 0.8 
-2. 25.03.25 23:59 0.65
-3. 01.04.25 23:59 0.5
-
-Максимальное количество баллов - 10
+Проект выполнен как лабораторная работа по предмету "Программирование на C++".
